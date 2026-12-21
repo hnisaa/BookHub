@@ -34,6 +34,8 @@
     .table .t-title { font-weight: 600; }
     .table .t-sub { font-size: .8rem; color: var(--muted); }
     .table .low { color: var(--danger); font-weight: 700; }
+    .avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--paper-2); color: var(--accent); font: 700 1rem var(--serif); }
+    .tag-admin { background: var(--accent); color: var(--accent-ink); }
     .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
     .upload-row { display: flex; gap: 8px; }
     .cat-form { display: flex; gap: 8px; max-width: 640px; margin-bottom: 22px; flex-wrap: wrap; }
@@ -44,6 +46,17 @@
     .chips { display: flex; gap: 8px; flex-wrap: wrap; }
     .chip { padding: 8px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: .9rem; }
     .chip span { color: var(--muted); margin-left: 6px; font-size: .8rem; }
+    .unsaved { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: var(--amber-bg); color: var(--amber); font-weight: 600; font-size: .9rem; }
+    .unsaved::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .btn.pulse { box-shadow: 0 0 0 0 rgba(138, 43, 58, .5); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(138, 43, 58, 0); } 100% { box-shadow: 0 0 0 0 rgba(138, 43, 58, 0); } }
+    .editor .actions { position: sticky; bottom: 0; background: var(--card); padding: 12px 0 4px; }
+    .catalog-panel { margin-top: 22px; padding: 20px; display: grid; gap: 12px; }
+    .catalog-panel h3 { margin: 0; }
+    .catalog-panel p { margin: 0; color: var(--ink-2); font-size: .9rem; line-height: 1.6; }
+    .catalog-panel code { background: var(--paper-2); padding: 2px 6px; border-radius: 6px; font-size: .85rem; }
+    .catalog-panel .warn { color: var(--amber); font-weight: 600; }
+    .catalog-panel .btns { display: flex; gap: 8px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -55,12 +68,25 @@
       <button data-tab="kitaplar">Kitaplar</button>
       <button data-tab="ekle" id="tab-ekle">Kitap Ekle</button>
       <button data-tab="siparisler">Siparişler</button>
+      <button data-tab="kullanicilar">Kullanıcılar</button>
       <button data-tab="kategoriler">Kategoriler</button>
     </div>
 
     <!-- Genel bakış -->
     <section data-pane="ozet">
       <div class="kpis" id="kpis"></div>
+
+      <div class="panel catalog-panel">
+        <h3>Katalog dosyası</h3>
+        <p>Kitaplar ve kategoriler her değişiklikte otomatik olarak proje içindeki katalog dosyasına da kaydedilir.
+          Bu dosya ve yüklenen kapak görselleri GitHub'a gönderilir; ekip arkadaşların projeyi çekip
+          <strong>Dosyadan yükle</strong>'ye basınca aynı katalogu görür. Kullanıcılar, şifreler ve siparişler bu dosyaya yazılmaz.</p>
+        <p id="catalog-status">Yükleniyor…</p>
+        <div class="btns">
+          <button class="btn btn-ghost btn-sm" id="catalog-export" type="button">Dosyayı şimdi güncelle</button>
+          <button class="btn btn-accent btn-sm" id="catalog-import" type="button">Dosyadan yükle</button>
+        </div>
+      </div>
     </section>
 
     <!-- Kitap listesi -->
@@ -95,15 +121,19 @@
           <div class="field"><label for="f-year">Basım yılı</label><input class="input" id="f-year" name="year" type="number"></div>
           <div class="field full"><label for="f-isbn">ISBN</label><input class="input" id="f-isbn" name="isbn"></div>
           <div class="field full"><label for="f-desc">Açıklama</label><textarea class="input" id="f-desc" name="description"></textarea></div>
-          <div class="field"><label>Kapak renkleri</label>
+          <div class="field full"><label>Kapak renkleri <span class="muted" style="font-weight:500">(görsel yüklenmezse kapak bu renklerle çizilir)</span></label>
             <div class="colors"><input type="color" name="coverColor" value="#7a2e3a" title="Kapak rengi"><input type="color" name="textColor" value="#f5e9d3" title="Yazı rengi"></div></div>
-          <div class="field"><label for="f-file">Kapak görseli (isteğe bağlı)</label>
+          <div class="field"><label for="f-file">Ön kapak görseli (isteğe bağlı)</label>
             <div class="upload-row"><input class="input" id="f-file" type="file" accept=".jpg,.jpeg,.png,.webp"><button type="button" class="btn btn-ghost btn-sm hidden" id="clear-img">Kaldır</button></div>
             <input type="hidden" name="coverImage"></div>
+          <div class="field"><label for="f-back-file">Arka kapak görseli (isteğe bağlı)</label>
+            <div class="upload-row"><input class="input" id="f-back-file" type="file" accept=".jpg,.jpeg,.png,.webp"><button type="button" class="btn btn-ghost btn-sm hidden" id="clear-back">Kaldır</button></div>
+            <input type="hidden" name="backCoverImage"></div>
           <div class="full" style="display:flex;gap:22px;flex-wrap:wrap">
             <label class="check"><input type="checkbox" name="has3D" checked> 3B görüntüleyici açık</label>
             <label class="check"><input type="checkbox" name="featured"> Anasayfa 3B rafında göster</label>
           </div>
+          <div class="full unsaved hidden" id="unsaved" role="status">Kaydedilmemiş değişiklikler var. Kaydet'e basmazsan kaybolur.</div>
           <div class="full actions">
             <button type="button" class="btn btn-ghost" id="cancel">Vazgeç</button>
             <button type="submit" class="btn btn-accent" id="save">Kaydet</button>
@@ -115,6 +145,20 @@
 
     <!-- Siparişler -->
     <section data-pane="siparisler" class="hidden"><div id="orders"></div></section>
+
+    <!-- Kayıtlı kullanıcılar -->
+    <section data-pane="kullanicilar" class="hidden">
+      <div class="toolbar">
+        <input class="input" id="user-filter" type="search" placeholder="Ad, kullanıcı adı veya telefon ara…" aria-label="Kullanıcı ara">
+        <span class="muted" id="user-info" style="align-self:center;font-size:.88rem"></span>
+      </div>
+      <div class="panel table-wrap">
+        <table class="table">
+          <thead><tr><th></th><th>Kullanıcı</th><th>Telefon</th><th>Rol</th><th>Kayıt tarihi</th><th>Sipariş</th><th>Harcama</th><th>Favori</th></tr></thead>
+          <tbody id="user-rows"></tbody>
+        </table>
+      </div>
+    </section>
 
     <!-- Kategoriler -->
     <section data-pane="kategoriler" class="hidden">

@@ -1,6 +1,12 @@
 server/bin/
 server/obj/
+
+# Yerel veritabanı: kullanıcılar, şifreler, telefonlar ve siparişler burada kalır, GitHub'a gitmez.
+# Kitaplar ve kategoriler ise database/katalog.json dosyasıyla paylaşılır.
 database/*.db
 database/*.db-shm
 database/*.db-wal
-wwwroot/uploads/
+database/*.db-journal
+database/*.tmp
+
+# Not: wwwroot/uploads/ (kapak görselleri) bilerek GitHub'a dahil edilir; katalogdaki kitaplar bu görselleri kullanır.

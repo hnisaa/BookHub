@@ -24,6 +24,29 @@ Gereksinim: .NET 10 SDK (bu bilgisayarda kurulu).
 
 Giriş yapmadan da kitaplar gezilebilir; satın almak ve favorilere eklemek için giriş gerekir.
 
+**Kayıt ol** (`kayit.html`): ad, soyad, telefon, kullanıcı adı ve şifre istenir; yeni hesaplar müşteri rolündedir.
+- Kullanıcı adı 3-20 karakter; yalnızca İngilizce harf, rakam, nokta ve alt çizgi (Türkçe karakter yok), benzersiz.
+- Telefon Türkiye cep numarası olmalı (05XX XXX XX XX), aynı numarayla ikinci hesap açılamaz.
+- Şifre en az 8 karakter, en az bir harf ve bir rakam.
+- Kurallar hem sayfada hem sunucuda kontrol edilir.
+
+## Verilerin kaydedilmesi ve ekiple paylaşılması
+
+| Ne | Nerede | GitHub'a gider mi |
+|---|---|---|
+| Kitaplar ve kategoriler | `database/bookhub.db` **ve** `database/katalog.json` | Evet (`katalog.json`) |
+| Kapak görselleri | `wwwroot/uploads/` | Evet |
+| Kullanıcılar, şifreler, telefonlar, siparişler | yalnızca `database/bookhub.db` | Hayır (kişisel veri) |
+
+- Yönetim panelinde bir kitap eklenince, düzenlenince, silinince veya satış olunca `katalog.json` **otomatik** güncellenir.
+- Var olan bir kitabı düzenlerken yüklenen ön/arka kapak görseli **anında** kitaba kaydedilir; Kaydet'e basmak gerekmez.
+  Değiştirilen eski görsel artık hiçbir kitapta kullanılmıyorsa diskten silinir.
+- Formda kaydedilmemiş değişiklik varsa uyarı çıkar; kaydetmeden sekme değiştirirken veya sayfayı kapatırken sorulur.
+- **Ekip arkadaşının değişikliklerini almak:** GitHub'dan çek (Pull) → Yönetim Paneli → Genel Bakış →
+  **Dosyadan yükle**. Dosyadaki kitaplar eklenir/güncellenir, dosyada olmayanlar silinir; kullanıcılar ve siparişler etkilenmez.
+  Dosya bozuksa hiçbir şey değişmez.
+- Projeyi ilk kez kuran birinde veritabanı, örnek veriler yerine `katalog.json` dosyasından oluşturulur.
+
 ## Kategoriler
 
 Kategoriler ana gruplar altında toplanır (Edebiyat, Düşünce & Bilim, Çocuk & Gençlik, Yaşam & Sanat).
@@ -75,18 +98,23 @@ Her kitabın kalınlığı sayfa sayısına göre hesaplanır. Yönetici her kit
 - **Anasayfa 3B rafında göster** → anasayfadaki dönen halkada yer alır.
 
 Kapak görseli yüklenmezse kitap, seçilen renklerle otomatik bir kapak olarak çizilir.
+Ön ve arka kapak için ayrı görsel yüklenebilir; arka kapak görseli 3B kitabın arka yüzünde görünür.
 
 ## API
 
 | Metot | Adres                      | Yetki     |
 |-------|----------------------------|-----------|
 | POST  | /api/auth/login            | herkes    |
+| POST  | /api/auth/register         | herkes    |
 | POST  | /api/auth/logout           | herkes    |
 | GET   | /api/auth/me               | herkes    |
 | GET   | /api/books?condition=sifir\|ikinci_el&category=&q=&sort= | herkes |
 | GET   | /api/books/{id}            | herkes    |
 | POST / PUT / DELETE | /api/books[/{id}] | admin |
 | POST  | /api/upload                | admin     |
+| PUT   | /api/books/{id}/image      | admin (görseli anında kaydeder) |
+| GET   | /api/admin/catalog         | admin (katalog dosyası durumu) |
+| POST  | /api/admin/catalog/export \| import | admin |
 | GET / POST | /api/categories       | herkes / admin |
 | GET   | /api/favorites             | giriş yapmış |
 | POST / DELETE | /api/favorites/{bookId} | giriş yapmış |
@@ -94,6 +122,7 @@ Kapak görseli yüklenmezse kitap, seçilen renklerle otomatik bir kapak olarak 
 | GET   | /api/orders                | kendi siparişleri (admin: hepsi) |
 | PUT   | /api/orders/{id}/status    | admin     |
 | GET   | /api/stats                 | admin     |
+| GET   | /api/users                 | admin (şifre bilgisi döndürmez) |
 
 ## İnternete taşırken
 

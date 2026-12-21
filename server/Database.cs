@@ -7,7 +7,7 @@ namespace BookHub;
 /// SQLite erişim katmanı. Tüm SQL burada; başka bir veritabanına geçerken
 /// yalnızca bu dosyanın değişmesi yeterli olacak şekilde tasarlandı.
 /// </summary>
-public sealed class Database(string connectionString)
+public sealed partial class Database(string connectionString)
 {
     public SqliteConnection Open()
     {
@@ -107,6 +107,7 @@ public sealed class Database(string connectionString)
         CoverColor: (string)r["CoverColor"],
         TextColor: (string)r["TextColor"],
         CoverImage: Str(r, "CoverImage"),
+        BackCoverImage: Str(r, "BackCoverImage"),
         Has3D: Convert.ToInt32(r["Has3D"]) == 1,
         Featured: Convert.ToInt32(r["Featured"]) == 1,
         CreatedAt: (string)r["CreatedAt"]);
@@ -118,7 +119,7 @@ public sealed class Database(string connectionString)
 
     // ------------------------------------------------------------------ kurulum + örnek veri
 
-    public void Initialize(string schemaFile)
+    public void Initialize(string schemaFile, string? catalogFile = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(new SqliteConnectionStringBuilder(connectionString).DataSource)!);
         using (var conn = Open())
@@ -127,6 +128,12 @@ public sealed class Database(string connectionString)
 
         // Eski veritabanlarında olmayan sütunları ekle (veri kaybı olmadan)
         EnsureColumn("Categories", "GroupName", "TEXT NOT NULL DEFAULT 'Diğer'");
+        EnsureColumn("Books", "BackCoverImage", "TEXT");
+        EnsureColumn("Users", "FirstName", "TEXT");
+        EnsureColumn("Users", "LastName", "TEXT");
+        EnsureColumn("Users", "Phone", "TEXT");
+        // Aynı telefonla ikinci hesap açılamasın (telefonu olmayan eski hesaplar etkilenmez)
+        Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_Users_Phone ON Users(Phone) WHERE Phone IS NOT NULL");
 
         if (Convert.ToInt64(Scalar("SELECT COUNT(*) FROM Users")) == 0)
         {
@@ -137,6 +144,15 @@ public sealed class Database(string connectionString)
         // Örnek veriler sürüm sürüm eklenir; her sürüm bir kez çalışır.
         // Böylece yöneticinin sildiği örnek kitaplar yeniden açılışta geri gelmez.
         var version = Convert.ToInt32(Scalar("SELECT Value FROM Meta WHERE Key = 'seed_version'") ?? 0);
+
+        // Yeni kurulum + projede katalog dosyası varsa: örnek veriler yerine ekibin kaydettiği katalog yüklenir
+        if (version < 2 && catalogFile is not null && File.Exists(catalogFile)
+            && Convert.ToInt64(Scalar("SELECT COUNT(*) FROM Books")) == 0)
+        {
+            ImportCatalog(catalogFile);
+            version = 2;
+        }
+
         if (version < 1)
         {
             if (Convert.ToInt64(Scalar("SELECT COUNT(*) FROM Categories")) == 0)
@@ -310,11 +326,11 @@ public record User(long Id, string Username, string FullName, string Role)
 
 public record Book(long Id, string Title, string Author, string? Publisher, string? Isbn, long? CategoryId, string? CategoryName,
     string Condition, string? ConditionNote, decimal Price, int Stock, int? Pages, int? Year, string? Description,
-    string CoverColor, string TextColor, string? CoverImage, bool Has3D, bool Featured, string CreatedAt);
+    string CoverColor, string TextColor, string? CoverImage, string? BackCoverImage, bool Has3D, bool Featured, string CreatedAt);
 
 public record BookInput(string? Title, string? Author, string? Publisher, string? Isbn, long? CategoryId,
     string? Condition, string? ConditionNote, decimal? Price, int? Stock, int? Pages, int? Year, string? Description,
-    string? CoverColor, string? TextColor, string? CoverImage, bool? Has3D, bool? Featured);
+    string? CoverColor, string? TextColor, string? CoverImage, string? BackCoverImage, bool? Has3D, bool? Featured);
 
 public record LoginInput(string? Username, string? Password);
 public record OrderItemInput(long BookId, int Quantity);

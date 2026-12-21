@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kayıt Ol – BookHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .signup { display: grid; place-items: center; padding: 48px 0; }
+    .signup .panel { width: min(520px, 100%); padding: 32px 28px; }
+    .signup form { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin-top: 18px; }
+    .signup .full { grid-column: 1 / -1; }
+    @media (max-width: 520px) { .signup form { grid-template-columns: 1fr; } .signup .panel { padding: 26px 18px; } }
+    .hint { font-size: .78rem; color: var(--muted); margin: 0; }
+    .field-err { font-size: .8rem; color: var(--danger); margin: 0; min-height: 0; }
+    .field-err:empty { display: none; }
+    .input.bad { border-color: var(--danger); }
+    .input.bad:focus { box-shadow: 0 0 0 3px rgba(163, 39, 31, .15); }
+    .form-err { color: var(--danger); font-size: .88rem; margin: 0; }
+    .form-err:empty { display: none; }
+    .switch { margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--line); font-size: .9rem; color: var(--muted); text-align: center; }
+    .switch a { color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main class="wrap signup">
+    <div class="panel">
+      <div class="eyebrow">Aramıza katıl</div>
+      <h2>BookHub hesabı oluştur</h2>
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="firstName">Ad</label>
+          <input class="input" id="firstName" name="firstName" autocomplete="given-name" maxlength="40" required>
+          <p class="field-err" data-err="firstName"></p>
+        </div>
+        <div class="field">
+          <label for="lastName">Soyad</label>
+          <input class="input" id="lastName" name="lastName" autocomplete="family-name" maxlength="40" required>
+          <p class="field-err" data-err="lastName"></p>
+        </div>
+        <div class="field full">
+          <label for="phone">Telefon numarası</label>
+          <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XX XXX XX XX" maxlength="16" required>
+          <p class="field-err" data-err="phone"></p>
+        </div>
+        <div class="field full">
+          <label for="username">Kullanıcı adı</label>
+          <input class="input" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required>
+          <p class="hint">3-20 karakter. Yalnızca İngilizce harfler (a-z), rakam, nokta ( . ) ve alt çizgi ( _ ). Türkçe karakter (ç, ğ, ı, ö, ş, ü) kullanılamaz.</p>
+          <p class="field-err" data-err="username"></p>
+        </div>
+        <div class="field">
+          <label for="password">Şifre</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="new-password" maxlength="64" required>
+          <p class="hint">En az 8 karakter, en az bir harf ve bir rakam.</p>
+          <p class="field-err" data-err="password"></p>
+        </div>
+        <div class="field">
+          <label for="password2">Şifre (tekrar)</label>
+          <input class="input" id="password2" name="password2" type="password" autocomplete="new-password" maxlength="64" required>
+          <p class="field-err" data-err="password2"></p>
+        </div>
+        <p class="form-err full" id="form-err"></p>
+        <button class="btn btn-accent btn-block full" type="submit" id="submit">Kayıt Ol</button>
+      </form>
+      <div class="switch">Zaten hesabın var mı? <a href="/giris.html" id="login-link">Giriş yap</a></div>
+    </div>
+  </main>
+
+  <script src="/js/app.js"></script>
+  <script>
+    (async function () {
+      const { api, $, $$, qs, toast } = BH;
+      const back = qs("r");
+      const target = back && back.startsWith("/") && !back.startsWith("//") ? back : "/";
+      if (back) $("#login-link").href = "/giris.html?r=" + encodeURIComponent(target);
+      if (await BH.ready) { location.href = target; return; } // zaten giriş yapılmış
+
+      const form = $("#form");
+      const F = form.elements;
+
+      // ---- Kurallar (sunucudaki kurallarla aynı; asıl kontrol sunucuda da yapılır)
+      const NAME = /^\p{L}[\p{L} '\-]{1,39}$/u;
+      const USERNAME = /^[A-Za-z0-9._]{3,20}$/;
+      const TURKISH = /[çğıöşüÇĞİÖŞÜ]/;
+      const phoneDigits = (v) => {
+        let d = v.replace(/\D/g, "");
+        if (d.length === 12 && d.startsWith("90")) d = d.slice(2);
+        if (d.length === 10 && d.startsWith("5")) d = "0" + d;
+        return d;
+      };
+
+      const rules = {
+        firstName: (v) => (NAME.test(v.trim()) ? "" : "Adınızı girin (2-40 harf)."),
+        lastName: (v) => (NAME.test(v.trim()) ? "" : "Soyadınızı girin (2-40 harf)."),
+        phone: (v) => (/^05\d{9}$/.test(phoneDigits(v)) ? "" : "Geçerli bir cep telefonu girin (05XX XXX XX XX)."),
+        username: (v) => {
+          v = v.trim();
+          if (TURKISH.test(v)) return "Türkçe karakter kullanılamaz: ç, ğ, ı, ö, ş, ü yerine c, g, i, o, s, u yazın.";
+          if (/\s/.test(v)) return "Kullanıcı adında boşluk olamaz.";
+          if (/[^A-Za-z0-9._]/.test(v)) return "Yalnızca İngilizce harf, rakam, nokta ve alt çizgi kullanılabilir.";
+          if (!USERNAME.test(v)) return "Kullanıcı adı 3-20 karakter olmalı.";
+          return "";
+        },
+        password: (v) => (v.length >= 8 && /\p{L}/u.test(v) && /\d/.test(v) ? "" : "Şifre en az 8 karakter olmalı ve en az bir harf ile bir rakam içermeli."),
+        password2: (v) => (v && v === F.password.value ? "" : "Şifreler aynı değil."),
+      };
+
+      function setError(name, msg) {
+        const input = F[name];
+        $(`[data-err="${name}"]`).textContent = msg || "";
+        input.classList.toggle("bad", !!msg);
+        input.setAttribute("aria-invalid", msg ? "true" : "false");
+      }
+      const check = (name) => { const msg = rules[name](F[name].value); setError(name, msg); return !msg; };
+
+      // Telefonu yazarken 05XX XXX XX XX biçiminde göster
+      F.phone.addEventListener("input", () => {
+        const d = F.phone.value.replace(/\D/g, "").slice(0, 11);
+        const parts = [d.slice(0, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)].filter(Boolean);
+        F.phone.value = parts.join(" ");
+      });
+
+      // Kullanıcı adında Türkçe karakter yazılır yazılmaz uyar; diğer alanlar alandan çıkınca kontrol edilir
+      F.username.addEventListener("input", () => {
+        const v = F.username.value;
+        if (TURKISH.test(v) || /[^A-Za-z0-9._]/.test(v)) check("username");
+        else if (F.username.classList.contains("bad")) check("username");
+      });
+      for (const name of Object.keys(rules)) {
+        F[name].addEventListener("blur", () => { if (F[name].value) check(name); });
+        F[name].addEventListener("input", () => { if (name !== "username" && F[name].classList.contains("bad")) check(name); });
+      }
+      F.password.addEventListener("input", () => { if (F.password2.value) check("password2"); });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("#form-err").textContent = "";
+        const results = Object.keys(rules).map(check);
+        if (results.includes(false)) { form.querySelector(".input.bad")?.focus(); return; }
+
+        $("#submit").disabled = true;
+        try {
+          await api("/auth/register", {
+            method: "POST",
+            body: {
+              firstName: F.firstName.value.trim(), lastName: F.lastName.value.trim(),
+              phone: F.phone.value, username: F.username.value.trim(), password: F.password.value,
+            },
+          });
+          toast("Hesabın oluşturuldu, hoş geldin!");
+          setTimeout(() => (location.href = target), 700);
+        } catch (err) {
+          if (err.fields) {
+            for (const [name, msg] of Object.entries(err.fields)) if (F[name]) setError(name, msg);
+            form.querySelector(".input.bad")?.focus();
+          } else {
+            $("#form-err").textContent = err.message;
+          }
+          $("#submit").disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -12,7 +12,10 @@ CREATE TABLE IF NOT EXISTS Users (
     Username     TEXT    NOT NULL UNIQUE COLLATE NOCASE,
     PasswordHash TEXT    NOT NULL,          -- PBKDF2-SHA256 (Base64)
     Salt         TEXT    NOT NULL,          -- rastgele 16 bayt (Base64)
-    FullName     TEXT    NOT NULL,
+    FullName     TEXT    NOT NULL,          -- görünen ad ("Ad Soyad")
+    FirstName    TEXT,                      -- kayıt formundaki ad
+    LastName     TEXT,                      -- kayıt formundaki soyad
+    Phone        TEXT,                      -- 05XXXXXXXXX biçiminde; benzersiz indeks Database.cs'te
     Role         TEXT    NOT NULL CHECK (Role IN ('admin', 'musteri')),
     CreatedAt    TEXT    NOT NULL
 );
@@ -52,6 +55,7 @@ CREATE TABLE IF NOT EXISTS Books (
     CoverColor    TEXT    NOT NULL DEFAULT '#7a2e3a',
     TextColor     TEXT    NOT NULL DEFAULT '#f5e9d3',
     CoverImage    TEXT,                     -- /uploads/... veya tam URL (boşsa renkli kapak çizilir)
+    BackCoverImage TEXT,                    -- arka kapak görseli (boşsa arka kapak kapak renginde çizilir)
     Has3D         INTEGER NOT NULL DEFAULT 0, -- 1 ise detay sayfasında 3B görüntüleyici açılır
     Featured      INTEGER NOT NULL DEFAULT 0, -- 1 ise anasayfadaki 3B rafta görünür
     CreatedAt     TEXT    NOT NULL

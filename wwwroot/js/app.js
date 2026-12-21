@@ -15,7 +15,11 @@
     const res = await fetch("/api" + path, opts);
     const text = await res.text();
     const data = text ? JSON.parse(text) : null;
-    if (!res.ok) throw new Error((data && data.error) || "Bir hata oluştu (" + res.status + ").");
+    if (!res.ok) {
+      const err = new Error((data && data.error) || "Bir hata oluştu (" + res.status + ").");
+      err.fields = (data && data.fields) || null; // alan bazlı hatalar (ör. kayıt formu)
+      throw err;
+    }
     return data;
   }
 
@@ -47,7 +51,7 @@
   function coverHTML(book) {
     const style = `--cover:${esc(book.coverColor)};--text:${esc(book.textColor)}`;
     if (book.coverImage) {
-      return `<div class="cover has-img" style="${style}"><img src="${esc(book.coverImage)}" alt="${esc(book.title)} kapağı" loading="lazy"></div>`;
+      return `<div class="cover has-img" style="${style}"><img src="${esc(book.coverImage)}" alt="${esc(book.title)} kapağı" loading="lazy" draggable="false"></div>`;
     }
     return `<div class="cover" style="${style}">
         <span class="frame"></span>
@@ -67,7 +71,9 @@
     el.style.cssText = `--w:${width}px;--h:${h}px;--d:${d}px;--cover:${book.coverColor};--text:${book.textColor}`;
     el.innerHTML = `
       <div class="f-front">${coverHTML(book)}</div>
-      <div class="f-back"></div>
+      ${book.backCoverImage
+        ? `<div class="f-back has-img"><img src="${esc(book.backCoverImage)}" alt="${esc(book.title)} arka kapağı" draggable="false"></div>`
+        : `<div class="f-back"></div>`}
       <div class="f-spine"><span>${esc(book.title)}</span></div>
       <div class="f-pages"></div>
       <div class="f-top"></div>
@@ -84,6 +90,8 @@
     const target = el.parentElement || el;
     target.style.touchAction = "none";
     target.style.cursor = "grab";
+    // Kapakta görsel varken tarayıcı sürüklemeyi "resmi taşıma" sanıp dönmeyi kesmesin
+    target.addEventListener("dragstart", (e) => e.preventDefault());
     target.addEventListener("pointerdown", (e) => {
       dragging = true; px = e.clientX; py = e.clientY;
       el.classList.add("dragging"); target.style.cursor = "grabbing";
@@ -285,7 +293,6 @@
       drawer.classList.add("open");
       overlay.classList.add("show");
       document.body.classList.add("no-scroll");
-      $("#cat-toggle")?.setAttribute("aria-expanded", "true");
       $("#main-nav")?.classList.remove("open");
       drawer.querySelector("[data-close-drawer]").focus();
       if (!loaded) {
@@ -304,7 +311,6 @@
       drawer.setAttribute("aria-hidden", "true");
       drawer.inert = true;
       document.body.classList.remove("no-scroll");
-      $("#cat-toggle")?.setAttribute("aria-expanded", "false");
       if (lastFocus && lastFocus.focus) lastFocus.focus();
     }
     overlay.addEventListener("click", close);
@@ -339,7 +345,6 @@
 
   // ------------------------------------------------------------ ortak üst / alt kısım
   const ICONS = {
-    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg>',
     chevron: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
@@ -373,13 +378,12 @@
 
     const userArea = user
       ? `<div class="user-chip"><span class="name">${esc(user.fullName)}</span><span class="role ${user.role === "admin" ? "admin" : ""}">${user.role === "admin" ? "Yönetici" : "Müşteri"}</span><button id="logout-btn" type="button">Çıkış</button></div>`
-      : `<a class="btn btn-sm" href="/giris.html">Giriş Yap</a>`;
+      : `<a class="btn btn-ghost btn-sm signup-link" href="/kayit.html">Kayıt Ol</a><a class="btn btn-sm" href="/giris.html">Giriş Yap</a>`;
 
     const header = document.createElement("header");
     header.className = "site-header";
     header.innerHTML = `<div class="wrap">
         <a class="logo" href="/"><span class="logo-mark">${ICONS.book}</span><span>Book<b>Hub</b></span></a>
-        <button class="cat-toggle" id="cat-toggle" type="button" data-open-cats aria-controls="cat-drawer" aria-expanded="false">${ICONS.grid}<span>Kategoriler</span></button>
         <nav class="nav" id="main-nav">${nav}</nav>
         <div class="header-actions">
           <button class="icon-btn" id="theme-toggle" type="button"></button>
@@ -416,7 +420,7 @@
         <div class="cols">
           <div><h4>BookHub</h4><p>Sıfır ve ikinci el kitapların buluştuğu dijital kütüphane. Rafları 3 boyutlu gez, sevdiğin kitabı eve getir.</p></div>
           <div><h4>Keşfet</h4><ul><li><a href="/kitaplar.html?durum=sifir">Sıfır Kitaplar</a></li><li><a href="/kitaplar.html?durum=ikinci_el">İkinci El Kitaplar</a></li><li><a href="/kitaplar.html">Tüm Katalog</a></li></ul></div>
-          <div><h4>Hesap</h4><ul><li><a href="/giris.html">Giriş Yap</a></li><li><a href="/sepet.html">Sepetim</a></li><li><a href="/siparislerim.html">Siparişlerim</a></li></ul></div>
+          <div><h4>Hesap</h4><ul><li><a href="/giris.html">Giriş Yap</a></li><li><a href="/kayit.html">Kayıt Ol</a></li><li><a href="/sepet.html">Sepetim</a></li><li><a href="/siparislerim.html">Siparişlerim</a></li></ul></div>
         </div>
         <div class="copy">© ${new Date().getFullYear()} BookHub · Yerel geliştirme sürümü</div>
       </div>`;

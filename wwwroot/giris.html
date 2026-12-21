@@ -29,6 +29,7 @@
         <p class="err" id="err"></p>
         <button class="btn btn-accent btn-block" type="submit">Giriş Yap</button>
       </form>
+      <p style="margin:16px 0 0;text-align:center;font-size:.9rem" class="muted">Hesabın yok mu? <a href="/kayit.html" id="signup-link" style="color:var(--accent);font-weight:600">Kayıt ol</a></p>
       <div class="demo">
         Deneme hesapları (yerel geliştirme):
         <div class="demo-btns">
@@ -45,6 +46,7 @@
       const { api, $, qs } = BH;
       const back = qs("r");
       const target = back && back.startsWith("/") && !back.startsWith("//") ? back : "/";
+      if (back) $("#signup-link").href = "/kayit.html?r=" + encodeURIComponent(target);
       if (await BH.ready) location.href = target;
 
       $(".demo-btns").addEventListener("click", (e) => {

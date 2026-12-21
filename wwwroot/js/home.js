@@ -81,6 +81,7 @@
   }
   requestAnimationFrame(tick);
 
+  stage.addEventListener("dragstart", (e) => e.preventDefault()); // kapak görselleri sürüklemeyi kesmesin
   stage.addEventListener("pointerenter", () => (hover = true));
   stage.addEventListener("pointerleave", () => (hover = false));
   stage.addEventListener("pointerdown", (e) => {
