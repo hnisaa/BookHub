@@ -14,10 +14,23 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     WebRootPath = Path.Combine(root, "wwwroot"),
 });
 
+// Render gibi platformlar dinlenecek portu PORT ortam değişkeniyle verir
+if (Environment.GetEnvironmentVariable("PORT") is { Length: > 0 } port
+    && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
 var db = new Database($"Data Source={Path.Combine(root, "database", "bookhub.db")}");
 var catalogPath = Path.Combine(root, "database", "katalog.json");
 db.Initialize(Path.Combine(root, "database", "schema.sql"), catalogPath);
 if (!File.Exists(catalogPath)) db.ExportCatalog(catalogPath); // ilk açılışta katalog dosyası oluşsun
+
+// Yayındaki sitede yönetici şifresi koddaki örnek şifre (123456) olmasın:
+// BOOKHUB_ADMIN_PASSWORD ortam değişkeni verilirse admin şifresi her açılışta ona ayarlanır.
+if (Environment.GetEnvironmentVariable("BOOKHUB_ADMIN_PASSWORD") is { Length: > 0 } adminPassword)
+{
+    if (adminPassword.Length < 8) throw new InvalidOperationException("BOOKHUB_ADMIN_PASSWORD en az 8 karakter olmalı.");
+    db.SetPassword("admin", adminPassword);
+}
 builder.Services.AddSingleton(db);
 builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 

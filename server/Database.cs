@@ -183,6 +183,14 @@ public sealed partial class Database(string connectionString)
         if (!exists) Execute($"ALTER TABLE {table} ADD COLUMN {column} {definition}");
     }
 
+    /// <summary>Kullanıcının şifresini değiştirir ve açık oturumlarını kapatır.</summary>
+    public void SetPassword(string username, string password)
+    {
+        var (hash, salt) = HashPassword(password);
+        Execute("UPDATE Users SET PasswordHash = $h, Salt = $s WHERE Username = $u", ("$h", hash), ("$s", salt), ("$u", username));
+        Execute("DELETE FROM Sessions WHERE UserId = (SELECT Id FROM Users WHERE Username = $u)", ("$u", username));
+    }
+
     public void AddUser(string username, string password, string fullName, string role)
     {
         var (hash, salt) = HashPassword(password);

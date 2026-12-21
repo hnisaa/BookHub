@@ -30,7 +30,7 @@
         <button class="btn btn-accent btn-block" type="submit">Giriş Yap</button>
       </form>
       <p style="margin:16px 0 0;text-align:center;font-size:.9rem" class="muted">Hesabın yok mu? <a href="/kayit.html" id="signup-link" style="color:var(--accent);font-weight:600">Kayıt ol</a></p>
-      <div class="demo">
+      <div class="demo hidden" id="demo">
         Deneme hesapları (yerel geliştirme):
         <div class="demo-btns">
           <button class="btn btn-ghost btn-sm" data-u="admin">Yönetici olarak doldur</button>
@@ -48,6 +48,9 @@
       const target = back && back.startsWith("/") && !back.startsWith("//") ? back : "/";
       if (back) $("#signup-link").href = "/kayit.html?r=" + encodeURIComponent(target);
       if (await BH.ready) location.href = target;
+
+      // Deneme hesabı kutusu yalnızca kendi bilgisayarında (localhost) görünür, yayındaki sitede gizli kalır
+      if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) $("#demo").classList.remove("hidden");
 
       $(".demo-btns").addEventListener("click", (e) => {
         const u = e.target.dataset.u; if (!u) return;

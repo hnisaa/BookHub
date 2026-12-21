@@ -124,6 +124,24 @@ Yalnızca ön kapak görseli yüklenir; 3B kitabın arka yüzü kapak renginde �
 | GET   | /api/stats                 | admin     |
 | GET   | /api/users                 | admin (şifre bilgisi döndürmez) |
 
+## Render'da yayınlama (Docker)
+
+Projenin kökündeki `Dockerfile` ile Render'da çalışır.
+
+1. render.com → **New → Web Service** → GitHub deposunu (`BookHub`) bağla.
+2. **Language / Runtime:** Docker · **Branch:** main · **Instance type:** Free.
+3. **Environment Variables** kısmına ekle: `BOOKHUB_ADMIN_PASSWORD` = en az 8 karakterlik güçlü bir şifre.
+   (Eklenmezse yönetici şifresi koddaki örnek şifre olur; yayındaki sitede herkes yönetici olarak girebilir.)
+4. **Deploy Web Service** → birkaç dakika sonra `https://<ad>.onrender.com` adresinde açılır.
+
+Ücretsiz plan notları:
+- Site 15 dakika kullanılmazsa uyur; ilk girişte 30-60 saniyede uyanır.
+- Disk kalıcı değildir: her yeniden başlatmada veritabanı `schema.sql` + `katalog.json` ile yeniden kurulur.
+  Kitaplar, kategoriler ve kapaklar (GitHub'daki) geri gelir; canlı sitede açılan üyelikler, siparişler,
+  favoriler ve panelden yapılan değişiklikler kaybolur. Kalıcı değişiklikleri bilgisayarda yapıp GitHub'a gönderin;
+  Render her push'ta siteyi otomatik günceller.
+- Giriş sayfasındaki "deneme hesapları" kutusu yalnızca localhost'ta görünür.
+
 ## İnternete taşırken
 
 - Site ile API ayrı katmanlardır; `wwwroot` başka bir sunucuya taşınsa da aynı `/api` adreslerini kullanır.
