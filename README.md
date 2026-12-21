@@ -39,7 +39,7 @@ Giriş yapmadan da kitaplar gezilebilir; satın almak ve favorilere eklemek içi
 | Kullanıcılar, şifreler, telefonlar, siparişler | yalnızca `database/bookhub.db` | Hayır (kişisel veri) |
 
 - Yönetim panelinde bir kitap eklenince, düzenlenince, silinince veya satış olunca `katalog.json` **otomatik** güncellenir.
-- Var olan bir kitabı düzenlerken yüklenen ön/arka kapak görseli **anında** kitaba kaydedilir; Kaydet'e basmak gerekmez.
+- Var olan bir kitabı düzenlerken yüklenen kapak görseli **anında** kitaba kaydedilir; Kaydet'e basmak gerekmez.
   Değiştirilen eski görsel artık hiçbir kitapta kullanılmıyorsa diskten silinir.
 - Formda kaydedilmemiş değişiklik varsa uyarı çıkar; kaydetmeden sekme değiştirirken veya sayfayı kapatırken sorulur.
 - **Ekip arkadaşının değişikliklerini almak:** GitHub'dan çek (Pull) → Yönetim Paneli → Genel Bakış →
@@ -98,7 +98,7 @@ Her kitabın kalınlığı sayfa sayısına göre hesaplanır. Yönetici her kit
 - **Anasayfa 3B rafında göster** → anasayfadaki dönen halkada yer alır.
 
 Kapak görseli yüklenmezse kitap, seçilen renklerle otomatik bir kapak olarak çizilir.
-Ön ve arka kapak için ayrı görsel yüklenebilir; arka kapak görseli 3B kitabın arka yüzünde görünür.
+Yalnızca ön kapak görseli yüklenir; 3B kitabın arka yüzü kapak renginde çizilir (arka kapak görseli özelliği iptal edildi).
 
 ## API
 

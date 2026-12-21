@@ -240,7 +240,8 @@ app.MapPut("/api/books/{id:long}", (long id, HttpContext ctx, BookInput input) =
 app.MapPut("/api/books/{id:long}/image", (long id, HttpContext ctx, ImageInput input) =>
 {
     if (CurrentUser(ctx) is not { IsAdmin: true }) return NeedAdmin();
-    if (input.Side is not ("front" or "back")) return Error("Görsel tarafı 'front' veya 'back' olmalı.");
+    // Arka kapak özelliği iptal edildi: yalnızca ön kapak görseli kaydedilir
+    if (input.Side is not "front") return Error("Yalnızca ön kapak görseli yüklenebilir.");
     var url = NullIfBlank(input.Url);
     if (!ValidImageUrl(url)) return Error("Geçersiz görsel adresi.");
     if (FindBook(id) is not { } old) return Error("Kitap bulunamadı.", 404);

@@ -69,7 +69,7 @@
           <div class="viewer" id="viewer">
             ${book.has3D
               ? `<div class="book3d-stage" id="stage"></div>
-                 <div class="views"><button data-v="on">Ön</button><button data-v="sirt">Sırt</button><button data-v="arka">Arka</button></div>
+                 <div class="views"><button data-v="on">Ön</button><button data-v="sirt">Sırt</button></div>
                  <div class="hint">Sürükleyerek 360° çevirin</div>`
               : `<div class="flat">${coverHTML(book)}</div>`}
           </div>
@@ -104,7 +104,6 @@
           const v = e.target.dataset.v;
           if (v === "on") rot.set(-6, -18);
           if (v === "sirt") rot.set(-6, 90);
-          if (v === "arka") rot.set(-6, 180);
         });
       }
 

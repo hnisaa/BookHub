@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS Books (
     CoverColor    TEXT    NOT NULL DEFAULT '#7a2e3a',
     TextColor     TEXT    NOT NULL DEFAULT '#f5e9d3',
     CoverImage    TEXT,                     -- /uploads/... veya tam URL (boşsa renkli kapak çizilir)
-    BackCoverImage TEXT,                    -- arka kapak görseli (boşsa arka kapak kapak renginde çizilir)
+    BackCoverImage TEXT,                    -- KULLANILMIYOR (arka kapak özelliği iptal edildi; eski verilerle uyum için duruyor)
     Has3D         INTEGER NOT NULL DEFAULT 0, -- 1 ise detay sayfasında 3B görüntüleyici açılır
     Featured      INTEGER NOT NULL DEFAULT 0, -- 1 ise anasayfadaki 3B rafta görünür
     CreatedAt     TEXT    NOT NULL

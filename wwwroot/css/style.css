@@ -347,8 +347,6 @@ body.no-scroll { overflow: hidden; }
 .cover.has-img img { width: 100%; height: 100%; object-fit: cover; }
 /* Görseller fare/dokunma olaylarını yutmasın: 3B kitap görsel üstünden de sürüklenip döner */
 .cover img, .book3d img { pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.book3d .f-back.has-img { filter: none; overflow: hidden; background: var(--cover); }
-.book3d .f-back.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* ---------------------------------------------------------------- etiketler */
 .tag {

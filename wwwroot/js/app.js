@@ -71,9 +71,7 @@
     el.style.cssText = `--w:${width}px;--h:${h}px;--d:${d}px;--cover:${book.coverColor};--text:${book.textColor}`;
     el.innerHTML = `
       <div class="f-front">${coverHTML(book)}</div>
-      ${book.backCoverImage
-        ? `<div class="f-back has-img"><img src="${esc(book.backCoverImage)}" alt="${esc(book.title)} arka kapağı" draggable="false"></div>`
-        : `<div class="f-back"></div>`}
+      <div class="f-back"></div>
       <div class="f-spine"><span>${esc(book.title)}</span></div>
       <div class="f-pages"></div>
       <div class="f-top"></div>

@@ -9,4 +9,7 @@ database/*.db-wal
 database/*.db-journal
 database/*.tmp
 
+# Ham kapak fotoğrafları (siteye eklendikten sonra wwwroot/uploads içine kopyalanır)
+kapaklar/
+
 # Not: wwwroot/uploads/ (kapak görselleri) bilerek GitHub'a dahil edilir; katalogdaki kitaplar bu görselleri kullanır.

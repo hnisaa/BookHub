@@ -136,18 +136,14 @@
       isbn: fd.get("isbn").trim() || null, categoryId: num("categoryId"), condition: fd.get("condition"),
       conditionNote: fd.get("conditionNote").trim() || null, price: num("price"), stock: num("stock") ?? 0,
       pages: num("pages"), year: num("year"), description: fd.get("description").trim() || null,
-      coverColor: fd.get("coverColor"), textColor: fd.get("textColor"), coverImage: fd.get("coverImage") || null,
-      backCoverImage: fd.get("backCoverImage") || null,
-      has3D: form.elements.has3D.checked, featured: form.elements.featured.checked,
+      coverColor: fd.get("coverColor"), textColor: fd.get("textColor"), coverImage: fd.get("coverImage") || null,      has3D: form.elements.has3D.checked, featured: form.elements.featured.checked,
     };
   }
 
   function updatePreview() {
     const b = readForm();
     $("#note-field").classList.toggle("hidden", b.condition !== "ikinci_el");
-    $("#clear-img").classList.toggle("hidden", !b.coverImage);
-    $("#clear-back").classList.toggle("hidden", !b.backCoverImage);
-    if (rotator) lastRot = rotator.get();
+    $("#clear-img").classList.toggle("hidden", !b.coverImage);    if (rotator) lastRot = rotator.get();
     // sahneyi yenisiyle değiştir ki eski sürükleme dinleyicileri birikmesin
     const stage = previewStage.cloneNode(false);
     previewStage.replaceWith(stage);
@@ -181,9 +177,7 @@
     editingId = null;
     form.reset();
     form.elements.coverImage.value = "";
-    form.elements.backCoverImage.value = "";
     $("#f-file").value = "";
-    $("#f-back-file").value = "";
     $("#form-title").textContent = "Yeni Kitap";
     $("#tab-ekle").textContent = "Kitap Ekle";
     updatePreview();
@@ -197,18 +191,16 @@
     set("categoryId", b.categoryId); set("condition", b.condition); set("conditionNote", b.conditionNote);
     set("price", b.price); set("stock", b.stock); set("pages", b.pages); set("year", b.year);
     set("description", b.description); set("coverColor", b.coverColor); set("textColor", b.textColor); set("coverImage", b.coverImage);
-    set("backCoverImage", b.backCoverImage);
     form.elements.has3D.checked = b.has3D; form.elements.featured.checked = b.featured;
     $("#f-file").value = "";
-    $("#f-back-file").value = "";
     $("#form-title").textContent = "Düzenle: " + b.title;
     $("#tab-ekle").textContent = "Kitabı Düzenle";
     updatePreview();
     markClean();
   }
 
-  /** Ön / arka kapak görseli yükleme: dosya seçilince sunucuya yükler, adresi gizli alana yazar.
-      view: önizlemede kitabın döneceği açı (arka kapak yüklenince kitap arkasını gösterir). */
+  /** Kapak görseli yükleme: dosya seçilince sunucuya yükler, adresi gizli alana yazar.
+      view: yüklemeden sonra önizlemede kitabın döneceği açı. */
   function setupCoverUpload({ input, field, side, clear, label, view }) {
     /** Görseli forma yazar; kitap zaten kayıtlıysa hemen veritabanına da kaydeder (Kaydet'e gerek kalmaz). */
     async function apply(url, doneMsg) {
@@ -241,8 +233,7 @@
       catch (err) { toast(err.message, "error"); }
     });
   }
-  setupCoverUpload({ input: "#f-file", field: "coverImage", side: "front", clear: "#clear-img", label: "Ön kapak görseli", view: { x: -8, y: -24 } });
-  setupCoverUpload({ input: "#f-back-file", field: "backCoverImage", side: "back", clear: "#clear-back", label: "Arka kapak görseli", view: { x: -8, y: 156 } });
+  setupCoverUpload({ input: "#f-file", field: "coverImage", side: "front", clear: "#clear-img", label: "Kapak görseli", view: { x: -8, y: -24 } });
 
   $("#cancel").addEventListener("click", () => { if (!confirmLeave()) return; resetForm(); show("kitaplar"); });
 
